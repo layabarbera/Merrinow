@@ -1,7 +1,7 @@
 "use server";
 import { getSettings, getViewer } from "@/lib/server/data";
 import { clean, ipHash, looksHuman, newToken, rememberClaim, sha, underLimit, visitorHash } from "@/lib/server/guard";
-import { checkoutMode, checkoutScript, createOrder, giftsOpen, newRef, paidFor } from "@/lib/server/cashfree";
+import { checkoutMode, checkoutScript, connected, createOrder, giftsOpen, newRef, paidFor } from "@/lib/server/cashfree";
 import { logError, svc } from "@/lib/server/supabase";
 import { LIMITS } from "@/lib/rules";
 import type { FormState, OrderState } from "@/lib/types";
@@ -16,7 +16,9 @@ const WHY: Record<string, string> = {
 export async function startGift(_: FormState, form: FormData): Promise<FormState> {
   if (!looksHuman(form)) return { ok: false, message: "That was too quick for us to accept. Try once more." };
   const [settings, viewer, ip, visitor] = await Promise.all([getSettings(), getViewer(), ipHash(), visitorHash()]);
-  if (!giftsOpen(settings)) return { ok: false, message: WHY.paused };
+  const tester = !!viewer?.is_test && viewer.username === form.get("to");
+  if (tester && !connected()) return { ok: false, message: "Test account: the payment window opens here once the Cashfree keys are added. Nothing was charged." };
+  if (!tester && !giftsOpen(settings)) return { ok: false, message: WHY.paused };
   const anonymous = form.get("anonymous") === "on", name = viewer && !anonymous ? viewer.name : clean(form.get("name"), LIMITS.name), message = clean(form.get("message"), LIMITS.giftNote), gift = String(form.get("gift_id") ?? "");
   const fields: Record<string, string> = {};
   if (!anonymous && !name) fields.name = "Add your name, or send it anonymously.";

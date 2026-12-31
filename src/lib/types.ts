@@ -19,7 +19,7 @@ export type GiftRequest = { id: string; name: string; reason: string | null; sta
 export type Settings = { registration_enabled: boolean; guest_submissions_enabled: boolean; gift_submissions_enabled: boolean; discovery_enabled: boolean; featured_enabled: boolean; instagram_workflow_enabled: boolean; maintenance_mode: boolean; hold_all_for_review: boolean; surprise_enabled: boolean; minimum_age: number; submissions_per_hour: number; per_recipient_limit: number; blocked_terms: string[]; today: string; now: string };
 export type HomeData = { today: string; next_drop: string | null; featured: PersonCard[]; people: number; sent: number };
 export type Templates = { wishes: { id: number; label: string; body: string }[]; letters: { id: number; category: string; title: string; body: string }[] };
-export type Viewer = { id: string; username: string; name: string; status: "active" | "suspended"; is_admin: boolean };
+export type Viewer = { id: string; username: string; name: string; status: "active" | "suspended"; is_admin: boolean; is_test?: boolean };
 export type FormState = { ok: boolean; message?: string; fields?: Record<string, string>; data?: Record<string, string> } | null;
 /** One purchase: created (not paid), paid (money in, gift still to come) or delivered. */
 export type OrderState = { ok: boolean; ref: string; status: "created" | "paid" | "delivered"; name: string | null; gift: string; amount: number; serial: number | null; held: boolean; reported: boolean };

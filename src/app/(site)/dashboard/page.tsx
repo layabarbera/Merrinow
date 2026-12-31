@@ -18,6 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
   const url = `${env.siteUrl}/u/${me.username}`, tiles = [["wish", "wishes", "wish", "wishes", "bg-butter text-wine", ["pad"]], ["letter", "letters", "letter", "letters", "bg-raspberry text-white", ["envback", "envfront", "flap", "seal"]], ["gift", "gifts", "gift", "gifts", "bg-dark text-cream", ["boxback", "boxfront", "lid"]]] as const;
   return (
     <div className="grid grid-cols-1 gap-12">
+      {v.is_test && <section className="rounded-[2.25rem] bg-butter p-7 text-wine sm:p-10" aria-labelledby="test"><h2 id="test" className="text-[clamp(2rem,4vw,3.25rem)]">Test account: try a purchase</h2><p className="mb-6 mt-3 max-w-prose text-lg">This account can buy any gift on any day. Choose one, pay, and it arrives in your gifts below.</p><Link href={`/u/${me.username}/gift`} className="btn">See the gifts and prices</Link></section>}
       {mine.winner && <section className="won" aria-labelledby="won"><h2 id="won" className="text-[clamp(2.25rem,5vw,4.25rem)]">You are one of the 50</h2><p className="mt-4 max-w-prose whitespace-pre-wrap text-xl">{mine.winner}</p></section>}
       <div className="grid items-center gap-x-14 gap-y-8 md:grid-cols-[1.5fr_1fr]">
         <div><h1 className="text-[clamp(2.75rem,7vw,6.25rem)]">{welcome ? `Your page is ready, ${me.name}` : me.phase === "live" ? `It is your day, ${me.name}` : me.phase === "after" ? "Everything you got" : `Hello, ${me.name}`}</h1>

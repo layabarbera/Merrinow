@@ -12,6 +12,8 @@ export const checkoutMode = () => (live() ? "production" : "sandbox");
 const onThisComputer = () => /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(env.siteUrl);
 /** Why gifts cannot be sold, or null when they can. Test keys take pretend money, so they never sell on a public site. */
 export const notReady = () => (!id() || !secret() ? "Needs Cashfree keys" : !live() && !onThisComputer() ? "Needs live Cashfree keys" : null);
+/** A test account may pay with whichever keys are set, pretend money included. The database lets it buy only for itself. */
+export const connected = () => !!id() && !!secret();
 export const giftsOpen = (s: Settings) => s.gift_submissions_enabled && s.guest_submissions_enabled && !notReady();
 
 async function call<T>(path: string, body?: unknown): Promise<T | null> {

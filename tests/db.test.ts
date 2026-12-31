@@ -245,6 +245,18 @@ describe("paid gifts", () => {
   const settle = (o: { order: string }, over = {}) => svc("settle_gift_order", { p_provider_order: o.order, p_payment: `pay_${o.order}`, p_amount: 900, p_currency: "INR", ...over });
   const gifts = async (id = alex) => (await own(id, "my_items", { p_kind: "gift", p_limit: 100 })) as { id: string; gift: { rarity: string; given: Record<string, unknown> } }[];
   const status = async (ref: string) => (await svc("gift_order_status", { p_ref: ref })).status;
+  it("lets a test account buy for itself on any day, and nobody else", async () => {
+    const id = await join("test_buyer", "2000-06-15"); await db.query("update public.platform_settings set gift_submissions_enabled = false");
+    try {
+      const self = { sender: id, pay: false }; expect((await give("test_buyer", "midnight-watch", self)).ok).toBe(false);
+      await db.query("insert into public.test_accounts values ($1)", [id]); expect((await svc("viewer", { p_user: id })).is_test).toBe(true); expect((await svc("viewer", { p_user: alex })).is_test).toBe(false);
+      const made = async () => (await db.query<{ minted: number }>("select minted from public.gift_catalog where slug = 'midnight-watch'")).rows[0].minted, was = await made(), money = (await svc("admin_orders", { p_admin: boss })).totals;
+      const o = await give("test_buyer", "midnight-watch", self); expect(o.ok).toBe(true); expect((await settle(o, { p_amount: 9900 })).status).toBe("delivered"); expect((await gifts(id)).length).toBe(1);
+      expect(await made()).toBe(was); expect((await svc("admin_orders", { p_admin: boss })).totals).toEqual(money); expect((await svc("collection_of", { p_user: id })).friends).toBe(0);
+      for (const extra of [{ sender: null }, { sender: alex }]) expect((await give("test_buyer", "teddy-bear", { ...extra, pay: false })).code).toBe("paused");
+      expect((await give("alex", "teddy-bear", self)).code).toBe("paused");
+    } finally { await db.query("update public.platform_settings set gift_submissions_enabled = true"); await db.query("delete from auth.users where id = $1", [id]); }
+  });
   it("delivers once a payment is confirmed, and only once however often we are told", async () => {
     const before = (await gifts()).length, o = await give("alex", "teddy-bear", { pay: false }); expect(o).toMatchObject({ ok: true, amount: 900, status: "created" }); expect((await gifts()).length).toBe(before);
     const all = await Promise.all([settle(o), settle(o), settle(o)]); expect(all.every((x) => x.status === "delivered")).toBe(true); expect((await gifts()).length).toBe(before + 1);

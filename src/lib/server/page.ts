@@ -12,9 +12,10 @@ export const findPage = cache(async (raw: string) => {
   return viewer ? svc<BirthdayPage | null>("get_birthday_page", { p_username: username, p_viewer: viewer.id }) : getPublicPage(username);
 });
 /** For the send screens: anything outside the birthday window goes back to the page, which explains why. */
-export async function openPage(raw: string) {
+export async function openPage(raw: string, tester = false) {
   const page = await findPage(raw);
   if (!page) notFound();
+  if (tester && page.is_owner) return page;
   if (page.phase !== "live" || page.is_owner) redirect(`/u/${page.username}`);
   return page;
 }
