@@ -27,18 +27,18 @@ function merge(list: Shape[]): Shape {
 }
 
 /** The wall and its soft top edge, very slightly uneven. */
-function side(r: number, h: number) {
+export function side(r: number, h: number) {
   const b = 0.13, wall = (a: number, y: number) => r + Math.sin(a * 5 + y * 2) * 0.008 + Math.sin(a * 11 - y * 5) * 0.005;
   return surface(144, 22, (u, v) => { const a = -u * TAU, k = v < 0.7 ? (v / 0.7) * (h - b) : 0, e = Math.max(0, (v - 0.7) / 0.3) * (Math.PI / 2), rr = v < 0.7 ? wall(a, k) : wall(a, h - b) - b + Math.cos(e) * b, y = v < 0.7 ? k : h - b + Math.sin(e) * b; return [Math.cos(a) * rr, y, Math.sin(a) * rr]; }, (u, v) => [u * Math.round(r), v]);
 }
-const lid = (r: number, h: number) => surface(96, 6, (u, v) => { const a = -u * TAU, q = (r - 0.118) * (1 - v); return [Math.cos(a) * q, h, Math.sin(a) * q]; }, (_u, _v, [x, , z]) => [x / r / 2 + 0.5, z / r / 2 + 0.5]);
+export const lid = (r: number, h: number) => surface(96, 6, (u, v) => { const a = -u * TAU, q = (r - 0.118) * (1 - v); return [Math.cos(a) * q, h, Math.sin(a) * q]; }, (_u, _v, [x, , z]) => [x / r / 2 + 0.5, z / r / 2 + 0.5]);
 
 /** One poured glaze: a pool with a rounded inner lip that runs over the edge in uneven drips with heavy ends. */
-function glaze(r: number, y: number, drips: number, max: number, inner: number) {
+export function glaze(r: number, y: number, drips: number, max: number, inner: number, nu = 640) {
   const d = Array.from({ length: drips }, (_, i) => ({ a: ((i + (rand(i, 11) - 0.5) * 0.62) / drips) * TAU, w: ((0.085 + rand(i, 12) * 0.05) / r) * 1.25, l: 0.16 + rand(i, 13) ** 1.5 * max }));
   const reach = (a: number) => { let base = 0.1 + Math.sin(a * 3) * 0.02, tip = 0; for (const k of d) { let x = Math.abs(a - k.a) % TAU; if (x > Math.PI) x = TAU - x; const q = Math.exp(-((x / k.w) ** 4)), skirt = Math.exp(-((x / (k.w * 2.6)) ** 2)) * 0.1; base = Math.max(base, 0.1 + skirt, 0.1 + k.l * q); tip = Math.max(tip, q * Math.min(1, k.l * 2.4)); } return [base, tip]; };
   const lip = 0.13, flat = 0.28, turn = 0.5, memo = new Map<number, number[]>();
-  return surface(640, 40, (u, v) => {
+  return surface(nu, 40, (u, v) => {
     const a = u * TAU; if (!memo.has(u)) memo.set(u, reach(a % TAU)); const [len, tip] = memo.get(u)!; let rr: number, yy: number;
     if (v < flat) { const t = v / flat, wob = inner + Math.sin(a * 7) * 0.03 + Math.sin(a * 4) * 0.025, thick = 0.052 * Math.sqrt(1 - (1 - Math.min(1, t * 2.2)) ** 2); rr = r - lip - wob * (1 - t); yy = y + thick - 0.004; }
     else if (v < turn) { const e = ((v - flat) / (turn - flat)) * (Math.PI / 2), k = lip + 0.052; rr = r - lip + Math.sin(e) * k; yy = y - lip + Math.cos(e) * k; }
@@ -48,7 +48,7 @@ function glaze(r: number, y: number, drips: number, max: number, inner: number) 
 }
 
 /** A shell border pushed from a star nozzle. */
-const piping = (r: number, y: number, size: number, shells: number) => surface(shells * 12, 24, (u, v) => {
+export const piping = (r: number, y: number, size: number, shells: number) => surface(shells * 12, 24, (u, v) => {
   const a = u * TAU, k = (u * shells) % 1, swell = size * (0.6 + 0.5 * Math.sin(Math.PI * Math.min(1, k * 1.12)) ** 0.7 * (1 - k * 0.28)), t = v * TAU, q = swell * (1 + 0.15 * Math.cos(t * 7 + k * 2.2));
   return [Math.cos(a) * (r + Math.cos(-t) * q), y + Math.sin(-t) * q * 0.95, Math.sin(a) * (r + Math.cos(-t) * q)];
 });

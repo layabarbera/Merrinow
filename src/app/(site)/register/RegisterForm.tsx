@@ -42,7 +42,7 @@ export function RegisterForm({ token, wished, thisYear, day = "", month = "" }: 
       {wished !== null && <Check name="wishback" {...box("wishback")}><strong>Let {wished || "the people I wished"} know it was me.</strong> They see your name and birthday, never the year, so they can wish you back.</Check>}
       <Notice state={state} />
       <div className="flex flex-wrap items-center gap-5"><Submit busy="Lighting your candle">Create my birthday page</Submit><Link className="link" href="/login">I already have one</Link></div>
-      <p className="text-base">By joining you agree to the <Link className="link" href="/terms">terms</Link> and <Link className="link" href="/privacy">privacy policy</Link>.</p>
+      <p className="text-base">By joining you agree to the <Link className="link" href="/terms">terms</Link> and <Link className="link" href="/privacy">privacy policy</Link>. If you are under 18, a parent or guardian needs to agree first.</p>
     </form></div>
   );
 }

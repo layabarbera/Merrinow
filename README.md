@@ -25,7 +25,6 @@ All are server-side. Copy `.env.example` to `.env.local`.
 | `SITE_URL` | Public address, used in share links |
 | `DATA_CACHE_SECONDS` | How long public lists are cached. Default 30 |
 | `OPERATOR_NAME`, `OPERATOR_EMAIL`, `OPERATOR_ADDRESS` | Shown on legal and contact pages. The email defaults to nexlytestudio@gmail.com; the name defaults to Etriq |
-| `LEGAL_REVIEWED` | Set to 1 after a lawyer has read the policies. Until then they are marked as drafts |
 | `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY` | From Cashfree, Payment Gateway > Developers > API Keys. Without them no gift is on sale |
 | `CASHFREE_ENV` | `sandbox` (default) or `production`. Sandbox keys only sell on localhost |
 | `OPERATOR_PHONE` | Shown on the contact and About pages, which Cashfree requires |
@@ -99,4 +98,4 @@ Local preview and tests use a stand-in (`CASHFREE_LOCAL`), which is honoured onl
 
 ## Before launch
 
-Legal pages are drafts. They need Etriq's full legal name and address, a legal review, and a decision on parental consent for minors (India's DPDP Act and wherever else you promote it).
+Set `OPERATOR_ADDRESS` and `OPERATOR_PHONE` so the contact and policy pages show them, and decide how parental consent for minors is checked (India's DPDP Act and wherever else you promote it).

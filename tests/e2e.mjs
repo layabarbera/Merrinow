@@ -85,6 +85,13 @@ try {
   ok("guest is offered a page, not forced", await visible(guest, "When is yours?"));
 
   console.log("Guest letters, gifts, anonymity");
+  { // Swinging bulbs clink, but only once the visitor has touched the page.
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } }), p = await c.newPage();
+    await p.addInitScript(() => { window.notes = 0; let touched = false; addEventListener("pointerdown", () => { touched = true; }, true); Object.defineProperty(navigator, "userActivation", { get: () => ({ hasBeenActive: touched, isActive: touched }) }); /* Playwright itself counts as a touch */ const start = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...a) { window.notes++; return start.apply(this, a); }; });
+    await p.goto(`${BASE}/u/alex`); const lamp = p.locator(".hung").nth(17); await wait(600);
+    await lamp.hover({ force: true }); await wait(300); const before = await p.evaluate(() => window.notes); await p.mouse.move(640, 700); await p.mouse.click(5, 790); await wait(2200);
+    await lamp.hover({ force: true }); await wait(400); ok("a swinging bulb clinks after the first click, and is silent before it", before === 0 && (await p.evaluate(() => window.notes)) >= 3, `${before}`); await c.close();
+  }
   const g2 = await visitor(); await g2.goto(`${BASE}/u/alex/letter`); await g2.locator(".moods button").nth(1).click(); await g2.click('button:has-text("Read it back")'); ok("a letter can be read back before sending", await visible(g2.locator(".desk-paper"), "Dear Alex,")); await g2.click("text=Keep writing"); await g2.fill('[name="name"]', "Gia"); await wait(1600); await g2.click("text=Send letter"); ok("guest letter from a template", await visible(g2, "Your letter is with Alex"));
   await g2.goto(`${BASE}/u/alex/gift`); await g2.click('button:has-text("Virtual teddy bear")'); await g2.fill('[name="name"]', "Gia"); ok("the price is on the button", await g2.getByRole("button", { name: "Pay ₹9 and send" }).isVisible()); await pay(g2, "Close without paying"); ok("closing the payment window sends nothing", await visible(g2, "nothing was sent") && !(await sql("select 1 from gift_receipts")).length); await pay(g2); ok("a paid guest gift arrives", await visible(g2, "Your gift is with Alex") && await visible(g2, "Your reference is") && (await sql("select 1 from gift_receipts")).length === 1);
   await g2.goto(`${BASE}/u/alex/gift`); ok("the 1 January item is not offered on another day", !(await g2.content()).includes("First Light"));

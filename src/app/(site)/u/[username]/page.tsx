@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { Countdown } from "@/components/ui/Countdown";
 import { Items } from "@/components/ui/Items";
 import { Report } from "@/components/ui/Report";
@@ -31,7 +32,7 @@ export default async function Page({ params }: P) {
   const p = await findPage((await params).username);
   if (!p) notFound();
   const settings = await getSettings(), url = `${env.siteUrl}/u/${p.username}`, live = p.phase === "live";
-  if (!p.is_owner) await svc("bump_metric", { p_metric: "view:page" }).catch(() => {});
+  if (!p.is_owner) after(() => svc("bump_metric", { p_metric: "view:page" }).catch(() => {})); // counted once the page is sent, so nobody waits for it
   return (
     <Shell lights={live ? "off" : "on"}>
       <div className="their-page">

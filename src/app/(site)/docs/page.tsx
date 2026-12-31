@@ -6,11 +6,11 @@ import { rupees } from "@/lib/format";
 import { LIMITS } from "@/lib/rules";
 import { RARITY } from "@/lib/scenes";
 import { getGifts, getSettings } from "@/lib/server/data";
-export const metadata: Metadata = { title: "How it all works", description: "The complete guide to Merrinow: your birthday page, wishes, letters, gifts, privacy, payments and what happens after 2027." };
+export const metadata: Metadata = { title: "How it all works", description: "The complete to Merrinow: your birthday page, wishes, letters, gifts, privacy, payments and what happens after 2027." };
 const L = ({ to, children }: { to: string; children: React.ReactNode }) => <Link className="link" href={to}>{children}</Link>;
 export default async function Page() {
   const [all, settings] = await Promise.all([getGifts(), getSettings()]), gifts = all.filter((g) => g.rarity !== "oneday"), n = (x: number) => x.toLocaleString("en-IN");
-  return <Legal guide title="How it all works" path="/docs"
+  return <Legal title="How it all works" path="/docs"
     short={["Join with a name, a username, your birthday and a password. No email or phone number.", "For one day in 2027, midnight to midnight where you live, anyone with your link can send you something.", "Pages, wishes and letters are free. Digital gifts are paid.", "Everything you receive is private until you choose to publish it."]}
     sections={[
       ["The idea in one minute", <><p>Merrinow is a birthday challenge that lasts one year: 1 January to 31 December 2027. There are 365 days, and one of them is yours. You claim it by making a birthday page. The page has its own link, which you can put in a group chat, a bio or a story.</p><p>Until your birthday, the page counts down. When the day arrives, the lights on the page go off, your candle is lit, and people can send you wishes, letters and digital gifts. At the next midnight the candle goes out and sending closes. What you received stays in your collection for you to open again whenever you like.</p><p>It is not a social network. There is no feed, there are no followers, no chat and no notifications. It does one thing, once, for each person.</p></>],

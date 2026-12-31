@@ -1,0 +1,27 @@
+// Cuts the real cards out of the site, on a clear background, for the motion graphics ad.   node scripts/ad-cards.mjs <outDir>
+import { mkdirSync } from "node:fs"; import { chromium } from "playwright-core";
+const out = process.argv[2], B = process.env.SITE ?? "http://localhost:3000"; mkdirSync(out, { recursive: true });
+const U = process.env.PEOPLE ?? "/u/demo_"; const NAMES = ["Kabir", "Mia", "Aanya", "Noah", "Zoya", "Leo", "Sara", "Ivan", "Lina", "Omar", "Tara", "Ben"];
+const b = await chromium.launch({ channel: "chrome" });
+async function open(path, prep, phone = false) {
+  const c = await b.newContext(phone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, reducedMotion: "reduce" } : { viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 3, reducedMotion: "reduce" }), p = await c.newPage();
+  await p.goto(B + path, { waitUntil: "networkidle" }); if (prep) await p.evaluate(prep, NAMES);
+  await p.evaluate(async () => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(demo\)/g, "").replace(/localhost:3000/g, "merrinow.vercel.app").replace(/demo_/g, ""); for (const e of document.querySelectorAll("button,a")) if (getComputedStyle(e).position === "fixed" || getComputedStyle(e.parentElement).position === "fixed") e.style.display = "none"; for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 90)); } scrollTo(0, 0); });
+  await p.waitForTimeout(500); return p;
+}
+async function cut(p, selector, name, pad = 0, max = 99) {
+  const n = Math.min(max, await p.locator(selector).count()); if (!n) console.log("missing", selector);
+  await p.addStyleTag({ content: "html,body{background:transparent!important}body *{visibility:hidden!important}[data-cut],[data-cut] *{visibility:visible!important}[data-cut]{rotate:0deg!important;transform:none!important;box-shadow:none!important;animation:none!important}" });
+  for (let i = 0; i < n; i++) { const box = await p.evaluate(([s, i, pad]) => { document.querySelectorAll("[data-cut]").forEach((e) => e.removeAttribute("data-cut")); const e = document.querySelectorAll(s)[i]; e.setAttribute("data-cut", ""); e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return { x: r.x + scrollX - pad, y: r.y + scrollY - pad, width: r.width + pad * 2, height: r.height + pad * 2 }; }, [selector, i, pad]); await p.waitForTimeout(60); await p.screenshot({ path: `${out}/${name}${n > 1 || max > 1 ? i : ""}.png`, clip: box, fullPage: true, omitBackground: true }); }
+}
+await Promise.all([
+  (async () => { const p = await open("/today", (names) => { document.querySelectorAll(".party-card").forEach((c, i) => { c.querySelector(".party-name").textContent = names[i]; for (const e of c.querySelectorAll("*")) if (!e.children.length && /^@/.test(e.textContent)) e.textContent = "@" + names[i].toLowerCase(); }); const t = document.querySelector(".tear"); t.querySelector(".tear-head").textContent = "May"; t.querySelector(".tear-day").textContent = "14"; t.querySelector(".tear-foot").textContent = "Your day"; }); await cut(p, ".party-card", "party"); for (const d of ["11", "12", "13", "14"]) { await p.evaluate((d) => { document.querySelector(".tear-day").textContent = d; document.querySelector(".tear-foot").textContent = d === "14" ? "Your day" : "May 2027"; }, d); await cut(p, ".tear", "tear" + d, 12, 1); } })(),
+  (async () => { const p = await open("/calendar", () => { for (const e of document.querySelectorAll(".year-month *")) if (!e.children.length && /^\d+$/.test(e.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13) { e.style.visibility = "hidden"; e.textContent = " "; } }); await cut(p, ".year-month", "month"); })(),
+  (async () => { const p = await open(U + "mia", () => { for (const e of document.querySelectorAll(".door *")) if (!e.children.length && /From ₹/.test(e.textContent)) e.textContent = "Opens in 3D. They keep it."; }); await cut(p, ".door", "door"); await cut(p, ".wall-note", "note", 14); })(),
+  (async () => { const p = await open(U + "leo"); await cut(p, ".chat-bubble", "chat", 0, 1); await cut(p, ".stories button img, .stories img", "story", 0, 3); })(),
+  (async () => { const p = await open(U + "mia/wish"); await p.fill('[name="message"]', "Thirteen years of being my favourite bad influence. Never change."); await p.fill('[name="name"]', "Zoya"); await cut(p, ".strips > *", "strip", 2); await cut(p, ".big-note", "bignote", 14, 1); })(),
+  (async () => { const p = await open(U + "mia/letter"); await p.fill('textarea[name="message"], textarea', "I never say this out loud, so I am writing it down.\n\nYou were there on the worst Tuesday of my life, with noodles and no questions. I think about that a lot.\n\nI hope today is loud, sweet and a little bit ridiculous. You have earned all of it.").catch((e) => console.log(e.message.slice(0, 80))); await p.fill('[name="name"]', "Kabir"); await cut(p, ".desk-paper", "letter", 6, 1); })(),
+  (async () => { const p = await open("/search"); await p.locator(".envelope input").first().fill("Mia"); await cut(p, ".envelope", "envelope", 4, 1); })(),
+  (async () => { for (const [n, u] of [["phone-live", U + "mia"], ["phone-wait", U + "leo"], ["phone-today", "/today"]]) { const p = await open(u, null, true); await p.screenshot({ path: `${out}/${n}.png` }); } })(),
+]);
+await b.close();
