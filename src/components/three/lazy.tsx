@@ -11,3 +11,4 @@ export const Reel = dynamic(() => import("./Reel"), { ssr: false });
 export const Ad = dynamic(() => import("./Ad"), { ssr: false });
 export const Together = dynamic(() => import("./Together"), { ssr: false });
 export const First = dynamic(() => import("./First"), { ssr: false });
+export const Hook = dynamic(() => import("./Hook"), { ssr: false });
