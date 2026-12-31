@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CoffeeBreak } from "@/components/ui/Coffee";
 import { Surprise } from "@/components/ui/Surprise";
 import { Shell } from "@/components/ui/Shell";
 import { ALL_DAYS, daysBetween, inDays, isCampaignDay, pretty } from "@/lib/dates";
@@ -67,6 +68,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <h2 id="year" className="max-w-[18ch] text-[clamp(2.75rem,7vw,6rem)]">{home.people.toLocaleString("en-IN")} {home.people === 1 ? "day" : "birthdays"} claimed</h2>
         <p className="mt-4 max-w-prose text-xl">{home.sent > 0 ? `${home.sent.toLocaleString("en-IN")} ${home.sent === 1 ? "wish, letter or gift has" : "wishes, letters and gifts have"} been sent so far. ` : ""}Here is the year, counting everyone who chose to be listed.</p>
         <div className="mt-24"><YearBars counts={perDay} today={home.today} /></div></div></section>}
+
+      <CoffeeBreak />
 
       <Faq />
 

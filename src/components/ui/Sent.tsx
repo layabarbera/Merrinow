@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { FormState, Paper } from "@/lib/types";
+import { CoffeeNote } from "./Coffee";
 import { Piece } from "./Ways";
 const NOUN = { wish: "Your wish", letter: "Your letter", gift: "Your gift" }, BITS = ["#ffdf4f", "#d00530", "#54c7ff", "#ff97cb", "#4fe0a8", "#7a2bf0", "#ff7a2f"];
 /** What they just made is packed in front of them, and goes. */
@@ -36,6 +37,7 @@ export function Sent({ state, kind, to, text = "", paper = "frosting", art }: { 
         )}
         {invite === "member" && <p className="mt-4 text-lg">{name} can see your birthday in their Wish back list, unless you have turned that off.</p>}
         <div className="mt-7 flex flex-wrap gap-3">{kind !== "gift" && <Link className="btn btn-sm btn-butter" href={`/u/${to}/gift`}>Add a gift</Link>}{kind === "gift" && <Link className="btn btn-sm btn-butter" href={`/u/${to}/letter`}>Add a letter</Link>}<Link className="btn btn-sm btn-quiet" href={`/u/${to}`}>Back to {name}&apos;s page</Link><Link className="btn btn-sm btn-quiet" href="/today">Wish someone else</Link></div>
+        {kind !== "gift" && <div className="mt-8"><CoffeeNote>That was free to send, and always will be. Want to help keep it that way?</CoffeeNote></div>}
       </div>
     </div>
   );

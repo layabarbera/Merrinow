@@ -13,7 +13,7 @@ export async function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' blob: data: ${supabase} ${pay}`,
     "font-src 'self'",
-    `frame-src ${pay}`,
+    `frame-src ${pay} https://buymeacoffee.com https://www.buymeacoffee.com`,
     `connect-src 'self' blob: data: ${pay}${dev ? " ws:" : ""}`,
     "worker-src 'self' blob:",
     "object-src 'none'", "base-uri 'self'", `form-action 'self' https://*.cashfree.com`, "frame-ancestors 'none'",

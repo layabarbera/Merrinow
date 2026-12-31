@@ -4,6 +4,7 @@ const LIST = [["Do I need an account to send a wish?", "No. Open their page on t
   ["What makes a gift rare?", "How many exist. Rare gifts are numbered, some have a limit for the whole year, and some can only be given on one date. They cannot be sold or turned into money."],
   ["What if a gift I paid for doesn’t arrive?", "Tell us with your reference on the gift help page. We check the payment and deliver it by hand within 48 hours. Gifts are not refunded."],
   ["What is the year-end surprise?", "When 2027 ends, the 50 people who heard from the most different friends each get something valuable from us. A free wish counts as much as a gift. We are keeping what it is to ourselves."],
+  ["How can I support Merrinow?", "Buy me a coffee with the round button in the corner, or the one at the bottom of any page. It is a thank-you: it does not buy a gift or help anyone win the year-end surprise."],
   ["Who can read what I send?", "Only the person you sent it to. It becomes public only if they choose to publish it."],
   ["Does anyone see how old I am?", "No. Pages show the day and month. Your birth year is never shown to anyone."],
   ["I was born on 29 February. What happens?", "2027 is not a leap year, so your candle is lit on 28 February."],

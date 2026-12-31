@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CoffeeNote } from "@/components/ui/Coffee";
 import { Countdown } from "@/components/ui/Countdown";
 import { Share } from "@/components/ui/Share";
 import { Piece } from "@/components/ui/Ways";
@@ -31,6 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
       {settings.surprise_enabled && !mine.winner && <section className="score" aria-labelledby="score"><p className="score-n"><b>{num(mine.friends)}</b>{mine.friends === 1 ? "friend" : "friends"}</p><div><h2 id="score" className="text-[clamp(2rem,4vw,3.25rem)]">{mine.decided ? "The year is counted" : "50 people win a surprise"}</h2><p className="mt-3 max-w-prose text-lg">{mine.decided ? "The 50 have been chosen, and you were not one of them this time. Everything you were sent stays here for good." : `The number is how many different people have sent you something. When 2027 ends, the 50 people with the most get something valuable from us. A free wish counts as much as a gift${me.phase === "after" ? "." : ", so share your link."}`}</p><Link className="link mt-3 inline-block font-semibold" href="/year-end">How we choose</Link></div></section>}
       {back.length > 0 && <section><h2 className="mb-6 text-[clamp(2.25rem,5vw,4rem)]">Wish them back</h2><WishBackList people={back.slice(0, 3)} />{back.length > 3 && <p className="mt-4"><Link className="link" href="/dashboard/wish-back">See all {back.length}</Link></p>}</section>}
       <section id="share" className="scroll-mt-6"><h2 className="mb-2 text-4xl">Your link</h2><p className="mb-4 break-all text-xl font-semibold">{url.replace(/^https?:\/\//, "")}</p><div className="share-box"><Share url={url} messages={messagesFor({ name: me.name, date: me.date, phase: me.phase, mine: true })} card={me.preferences.page_public ? { image: `/u/${me.username}/card?p=${me.phase}`, title: me.phase === "live" ? `🎂 It’s ${me.name}’s birthday today` : `${me.name}’s birthday${me.phase === "before" ? ` is ${pretty(me.date)}` : " wall"}`, text: me.phase === "live" ? "Send a wish, a letter or a gift before midnight." : "Save the link and come back on the day." } : undefined} story={me.preferences.page_public ? `/u/${me.username}/story` : undefined} /></div></section>
+      <CoffeeNote>Your page is free. If you enjoy it, a coffee helps me keep Merrinow running.</CoffeeNote>
     </div>
   );
 }

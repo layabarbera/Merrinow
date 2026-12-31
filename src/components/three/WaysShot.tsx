@@ -61,8 +61,26 @@ function Bow() {
 }
 function Lid() { const w = W + 0.16, y = F + H; return <group rotation-y={YAW}><mesh position-y={y - 0.12} castShadow receiveShadow><boxGeometry args={[w, 0.56, w]} /><Card /></mesh>{[0, Math.PI / 2].map((r) => <group key={r} rotation-y={r}><mesh position-y={y + 0.168} receiveShadow><boxGeometry args={[0.43, 0.016, w + 0.03]} /><Satin /></mesh><mesh position={[0, y - 0.12, w / 2 + 0.008]}><boxGeometry args={[0.43, 0.57, 0.018]} /><Satin /></mesh></group>)}<group position-y={y + 0.18}><Bow /></group></group>; }
 
-const SHOTS: Record<string, () => React.ReactNode> = { pad: Pad, note: Note, envback: EnvelopeBack, envfront: EnvelopeFront, flap: Flap, flapopen: FlapOpen, seal: Seal, boxback: BoxBack, boxfront: BoxFront, lid: Lid };
+const SAUCER = new THREE.SplineCurve([[0, 0.02], [0.95, 0.02], [1.08, 0.07], [1.2, 0.03], [1.7, 0.13], [2.12, 0.33], [2.17, 0.32], [1.75, 0.05], [1.1, -0.1], [0, -0.1]].map(([x, y]) => new THREE.Vector2(x, y))).getPoints(160);
+/* The mug for the "buy me a coffee" section: glazed, with a heart poured into the milk. */
+function Coffee() {
+  const [body, top] = useMemo(() => {
+    const v = [[0, -1.5], [0.82, -1.5], [0.9, -1.46], [0.98, -1.34], [1.2, -0.9], [1.32, -0.2], [1.34, 0.95], [1.32, 1.02], [1.25, 1.03], [1.2, 0.96], [1.18, -0.2], [1.05, -0.85], [0, -1.2]].map(([x, y]) => new THREE.Vector2(x, y));
+    const c = document.createElement("canvas"); c.width = c.height = 1024; const x = c.getContext("2d")!, g = x.createRadialGradient(512, 512, 120, 512, 512, 512);
+    g.addColorStop(0, "#a4622c"); g.addColorStop(0.82, "#8a4a1c"); g.addColorStop(0.94, "#5d2c0e"); g.addColorStop(1, "#c08a55"); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
+    const heart = (k: number) => { x.beginPath(); x.moveTo(512, 512 + 270 * k); x.bezierCurveTo(512 - 430 * k, 512 - 20 * k, 512 - 230 * k, 512 - 330 * k, 512, 512 - 130 * k); x.bezierCurveTo(512 + 230 * k, 512 - 330 * k, 512 + 430 * k, 512 - 20 * k, 512, 512 + 270 * k); };
+    x.filter = "blur(5px)"; for (const [k, f] of [[1.18, "#e8c79c"], [1.06, "#8f5021"], [0.96, "#fbeedb"]] as const) { heart(k); x.fillStyle = f; x.fill(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return [new THREE.LatheGeometry(new THREE.SplineCurve(v).getPoints(160), 160), t];
+  }, []);
+  const glaze = <meshPhysicalMaterial color="#ffcf2e" roughness={0.2} clearcoat={1} clearcoatRoughness={0.06} side={THREE.DoubleSide} />;
+  const ear = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[1.22, 0.62], [1.62, 0.72], [2.02, 0.45], [2.05, -0.1], [1.72, -0.55], [1.2, -0.66]].map(([x, y]) => new THREE.Vector3(x, y, 0))), 120, 0.17, 28), []);
+  return <group position-y={0.1} rotation-y={-0.35}><Shadow r={3.4} y={-1.72} opacity={0.5} />
+    <mesh geometry={body} castShadow receiveShadow>{glaze}</mesh><mesh geometry={ear} castShadow receiveShadow>{glaze}</mesh>
+    <mesh position-y={0.8} rotation={[-Math.PI / 2, 0, 0.35]} receiveShadow><circleGeometry args={[1.2, 120]} /><meshPhysicalMaterial map={top} roughness={0.42} clearcoat={0.35} clearcoatRoughness={0.25} /></mesh>
+    <mesh position-y={-1.62} castShadow receiveShadow><latheGeometry args={[SAUCER, 160]} /><meshPhysicalMaterial side={THREE.DoubleSide} color="#d00530" roughness={0.22} clearcoat={1} clearcoatRoughness={0.08} /></mesh></group>;
+}
+const SHOTS: Record<string, () => React.ReactNode> = { pad: Pad, note: Note, envback: EnvelopeBack, envfront: EnvelopeFront, flap: Flap, flapopen: FlapOpen, seal: Seal, boxback: BoxBack, boxfront: BoxFront, lid: Lid, coffee: Coffee };
 export default function WaysShot({ kind }: { kind: string }) {
-  const Shot = SHOTS[kind], box = ["boxback", "boxfront", "lid"].includes(kind);
-  return <Stage studio="photo" label="" sun={box ? undefined : [-3, 4.2, 8]} camera={box ? [0, 5.4, 15] : [0, 0, 20]} fov={box ? 20 : 14.82} className="size-full"><Shot /></Stage>;
+  const Shot = SHOTS[kind], box = ["boxback", "boxfront", "lid"].includes(kind), cup = kind === "coffee";
+  return <Stage studio="photo" label="" sun={box || cup ? undefined : [-3, 4.2, 8]} camera={cup ? [0, 9.5, 13.5] : box ? [0, 5.4, 15] : [0, 0, 20]} fov={cup ? 19.5 : box ? 20 : 14.82} className="size-full"><Shot /></Stage>;
 }

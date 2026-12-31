@@ -308,3 +308,18 @@ details[open]:not(.faq) > :not(summary) { animation: pop-in .3s var(--ease-pop);
 .lost-four { width: auto; height: var(--h); z-index: 1; filter: brightness(.3) saturate(.75); transition: filter .9s, transform .6s var(--ease-pop); } [data-lit="true"] .lost-four { filter: none; } .lost-left { rotate: -5deg; } .lost-right { rotate: 5deg; } [data-lit="true"] .lost-left { transform: translateY(-3%) rotate(-2deg); } [data-lit="true"] .lost-right { transform: translateY(-3%) rotate(2deg); }
 .lost-candle { flex: none; width: calc(var(--h) * 1.22); margin: 0 calc(var(--h) * -.24) calc(var(--h) * -.1); }
 @media (prefers-reduced-motion: reduce) { .lost-room, .lost-four { transition: none; } }
+
+/* Buy me a coffee */
+.coffee { margin-top: 5rem; padding-block: clamp(3.5rem, 8vw, 6rem); background: #40dca5; color: var(--color-wine); overflow: clip; }
+.coffee-link { display: inline-flex; align-items: center; gap: .6rem; }
+.mug { position: relative; display: block; width: min(100%, 32rem); margin-inline: auto; transition: rotate .5s var(--ease-pop); transform-origin: 50% 85%; } .mug img { width: 100%; height: auto; mask-image: radial-gradient(closest-side at 50% 52%, #000 80%, transparent 99%); } .mug:hover { rotate: -5deg; }
+.mug i { position: absolute; left: 42%; top: 2%; width: 9%; height: 30%; border-radius: 50%; background: linear-gradient(transparent, #fffc 45%, transparent); filter: blur(9px); opacity: 0; animation: steam 4.5s ease-in-out infinite; } .mug i:nth-of-type(2) { left: 50%; animation-delay: -1.5s; } .mug i:nth-of-type(3) { left: 33%; animation-delay: -3s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(45%) scaleX(.6); } 40% { opacity: .85; } 100% { opacity: 0; transform: translate(14%, -35%) scaleX(1.7) skewX(-14deg); } }
+.coffee-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.25rem 1.5rem; border-radius: 1.75rem; background: #40dca5; color: var(--color-wine); font-size: 1.1rem; font-weight: 600; } .coffee-note p { max-width: 46ch; }
+.coffee-float { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 40; }
+.coffee-dot { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #40dca5; box-shadow: 0 5px 0 #17805c, 0 12px 24px #25010f40; transition: translate .2s var(--ease-pop), box-shadow .2s; } .coffee-dot:hover { translate: 0 -3px; box-shadow: 0 8px 0 #17805c, 0 16px 28px #25010f40; } .coffee-dot:active { translate: 0 4px; box-shadow: 0 1px 0 #17805c; }
+.coffee-say { position: absolute; right: 74px; bottom: 4px; width: 19rem; padding: 1rem 1.15rem; border-radius: 1.4rem 1.4rem .3rem; background: #fff; color: var(--color-wine); box-shadow: 0 12px 34px #25010f33; animation: pop-in .4s var(--ease-pop); } @media (max-width: 639px) { .coffee-say { display: none; } }
+.coffee-panel { position: absolute; right: 0; bottom: 78px; width: 400px; height: min(640px, 100dvh - 120px); border-radius: 1.5rem; overflow: hidden; background: #fff; box-shadow: 0 20px 60px #25010f66; transform-origin: 100% 100%; animation: pop-in .35s var(--ease-pop); } .coffee-panel iframe { width: 100%; height: 100%; border: 0; }
+.coffee-panel button { position: absolute; right: .7rem; top: .7rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #f0e4ea; color: var(--color-wine); font-size: 1.6rem; line-height: 1; }
+@media (max-width: 639px) { .coffee-panel { position: fixed; inset: 0; width: auto; height: auto; border-radius: 0; } .coffee-panel + .coffee-dot { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mug, .coffee-dot { transition: none; } .mug i { opacity: .5; } }
