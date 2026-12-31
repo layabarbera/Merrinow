@@ -71,6 +71,7 @@ try {
   ok("Instagram handle is not in the page before the day", !(await (await fetch(`${BASE}/u/alex`)).text()).includes("alex.ig"));
 
   { const v = await visitor(), has = async (x) => /90000 11111|Test Lane/.test(await (await fetch(BASE + x)).text()); await v.goto(`${BASE}/contact`); const t = v.getByText("Phone: +91 90000 11111"); const shut = !(await t.isVisible()); await v.click("summary:has-text('Business details')"); ok("phone and address stay closed until asked for", shut && await visible(v, "Phone: +91 90000 11111")); ok("and appear on no other page", !(await Promise.all(["/", "/about", "/terms", "/privacy", "/refunds", "/docs", "/year-end"].map(has))).some(Boolean)); await v.context().close(); }
+  { const has = async (x) => (await (await fetch(BASE + x)).text()).includes('href="https://www.instagram.com/merrinow/"'); ok("every page links to our Instagram", (await Promise.all(["/", "/today", "/calendar", "/search", "/contact", "/about", "/terms", "/login", "/register", "/docs"].map(has))).every(Boolean)); }
   { // Instagram at sign-up: optional name, posts ticked for adults, never offered under 18.
     const ig = await visitor(), teen = await visitor(); await ig.goto(`${BASE}/register`); await ig.selectOption('[name="year"]', "1999"); ok("Instagram posts start ticked for an adult", await ig.isChecked('[name="promo"]'));
     await ig.fill('[name="instagram"]', "not a name!"); await register2(ig, "igna", "Igna", [9, 9, 1999]); ok("a wrong Instagram name is explained", await visible(ig, "That does not look like an Instagram username"));

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FollowLink } from "@/components/ui/Follow";
 import { CoffeeLink } from "@/components/ui/Coffee";
 import { Legal, Mail, operator } from "@/components/ui/Legal";
 import { rupees } from "@/lib/format";
@@ -14,6 +15,6 @@ export default async function Page() {
       ["What we sell", <><p>Digital gifts are 3D animations that one person buys for another on their birthday. They arrive on that person’s page, normally within seconds of payment. Nothing is posted or shipped.</p><div className="legal-table"><table><thead><tr><th scope="col">Gift</th><th scope="col">Price</th></tr></thead><tbody>{gifts.map((g) => <tr key={g.id}><td><strong>{g.name}</strong></td><td>{rupees(g.price)}</td></tr>)}</tbody></table></div><p>The <Link className="link" href="/digital-gifts">digital gift terms</Link> and <Link className="link" href="/refunds">payments and refunds</Link> pages have the details.</p></>],
       ["What we do not do", <ul><li>Digital gifts are not money. They cannot be sold, exchanged or cashed in.</li><li>We do not sell or deliver physical presents.</li><li>We do not show advertising or sell your information.</li></ul>],
       ["How to support it", <><p>If you like Merrinow, you can buy its maker a coffee. The money goes to them through Buy Me a Coffee, not through our gift shop. It is a voluntary thank-you: it does not buy a digital gift, unlock anything, or count towards the year-end surprise.</p><p><CoffeeLink /></p></>],
-      ["Who runs it", <><p>Merrinow is run by {o.name}.</p><p>Email <Mail subject="Merrinow: hello" /> any time. The <Link className="link" href="/contact">contact page</Link> covers abuse reports and privacy requests.</p></>],
+      ["Who runs it", <><p>Merrinow is run by {o.name}.</p><p>Email <Mail subject="Merrinow: hello" /> any time. The <Link className="link" href="/contact">contact page</Link> covers abuse reports and privacy requests.</p><p><FollowLink /></p></>],
     ]} />;
 }
