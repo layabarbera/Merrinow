@@ -1,0 +1,33 @@
+project_id = "rlgisshniahflwrqkzjw"
+
+[auth]
+# Accounts are created only by the website's server.
+enable_signup = false
+minimum_password_length = 10
+additional_redirect_urls = []
+site_url = "http://localhost:3000"
+
+[auth.email]
+enable_confirmations = true
+max_frequency = "1m0s"
+otp_length = 8
+
+[auth.sms]
+enable_confirmations = true
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[storage.vector]
+enabled = false
+
+# Every login reaches Supabase from the website's own address, so these are totals for the whole site
+# (per 5 minutes). The site limits each visitor and each username itself.
+[auth.rate_limit]
+sign_in_sign_ups = 3000
+token_refresh = 6000

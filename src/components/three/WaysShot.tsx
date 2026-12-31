@@ -1,0 +1,68 @@
+"use client";
+import { useMemo } from "react";
+import * as THREE from "three";
+import Stage from "./Stage";
+import { Shadow } from "./parts";
+/* The pad, envelope and gift box, photographed piece by piece by scripts/ways.mjs. Never loaded by visitors. */
+const PAPER = "#f6ecda", BLUE = "#1c2bd0", SATIN = "#f2bd2e";
+const dice = () => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
+function useGrain(size = 512, fibre = 1) {
+  return useMemo(() => { const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d")!, d = x.createImageData(size, size), r = dice(); for (let i = 0; i < size * size; i++) { const v = 128 + (r() - 0.5) * 60; d.data.set([v, v, v, 255], i * 4); } x.putImageData(d, 0, 0); x.globalAlpha = 0.16; for (let i = 0; i < 900 * fibre; i++) { x.strokeStyle = r() > 0.5 ? "#fff" : "#000"; x.beginPath(); const a = r() * size, b = r() * size; x.moveTo(a, b); x.lineTo(a + (r() - 0.5) * 26, b + (r() - 0.5) * 26); x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }, [size, fibre]);
+}
+const Paper = ({ color = PAPER, map }: { color?: string; map?: THREE.Texture }) => { const grain = useGrain(); return <meshStandardMaterial color={color} map={map} roughness={0.86} bumpMap={grain} bumpScale={0.7} side={THREE.DoubleSide} />; };
+const Wall = ({ opacity = 0.34 }: { opacity?: number }) => <mesh receiveShadow position-z={-0.02}><planeGeometry args={[12, 12]} /><shadowMaterial opacity={opacity} color="#30000c" /></mesh>;
+
+/* A sticky note: glued at the top, lifting towards the bottom. */
+function noteShape(lift: number) { const g = new THREE.PlaneGeometry(3.3, 3.3, 24, 60), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), t = Math.max(0, (0.9 - y) / 2.55); p.setZ(i, lift * t * t * (1 + x * 0.07)); p.setY(i, y + lift * 0.16 * t ** 3); } g.computeVertexNormals(); return g; }
+function Pen() { return <group position={[2.02, -0.35, 0.2]} rotation-z={-0.13}>
+  <mesh castShadow><capsuleGeometry args={[0.115, 2.5, 12, 40]} /><meshPhysicalMaterial color={BLUE} roughness={0.18} clearcoat={1} /></mesh><mesh position-y={0.25} rotation-x={Math.PI / 2}><torusGeometry args={[0.118, 0.018, 12, 50]} /><meshStandardMaterial color="#d9a441" metalness={1} roughness={0.2} /></mesh>
+  <mesh position-y={-1.52} rotation-x={Math.PI} castShadow><coneGeometry args={[0.105, 0.42, 40]} /><meshStandardMaterial color="#d9a441" metalness={1} roughness={0.22} /></mesh><mesh position={[0, 0.85, 0.135]} castShadow><capsuleGeometry args={[0.032, 0.95, 8, 16]} /><meshStandardMaterial color="#d9a441" metalness={1} roughness={0.22} /></mesh></group>; }
+function Pad() { const top = useMemo(() => noteShape(0.34), []); return <><Wall />{Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[Math.sin(i * 9) * 0.012, Math.cos(i * 7) * 0.012, 0.018 + i * 0.034]} castShadow receiveShadow><boxGeometry args={[3.3, 3.3, 0.028]} /><Paper color={i % 2 ? "#f0c22a" : "#ffd447"} /></mesh>)}<mesh geometry={top} position-z={0.32} castShadow receiveShadow><Paper color="#ffd84d" /></mesh><Pen /></>; }
+function Note() { const g = useMemo(() => noteShape(0.8), []); return <mesh geometry={g} position-z={0.35}><Paper color="#ffd84d" /></mesh>; }
+
+/* The envelope: 4.3 wide, from y -2.35 to 0.6, with the flap folding on its top edge. */
+const L = -2.15, R = 2.15, B = -2.35, T = 0.6;
+const cut = (points: number[][], tip = 0) => { const s = new THREE.Shape(); points.forEach(([x, y], i) => { const [ax, ay] = points[(i + points.length - 1) % points.length], [bx, by] = points[(i + 1) % points.length], r = i === tip ? 0.42 : 0.07, a = Math.hypot(ax - x, ay - y), b = Math.hypot(bx - x, by - y), from = [x + ((ax - x) / a) * r, y + ((ay - y) / a) * r], to = [x + ((bx - x) / b) * r, y + ((by - y) / b) * r]; if (i) s.lineTo(from[0], from[1]); else s.moveTo(from[0], from[1]); s.quadraticCurveTo(x, y, to[0], to[1]); }); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, curveSegments: 20 }); return g; };
+function useLiner() { return useMemo(() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d")!; x.fillStyle = "#2536f0"; x.fillRect(0, 0, 256, 256); x.fillStyle = "#ffdf4f"; for (const [a, b] of [[64, 64], [192, 192]]) { x.beginPath(); x.arc(a, b, 26, 0, 7); x.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.7, 1.7); return t; }, []); }
+function EnvelopeBack() { const liner = useLiner(), g = useMemo(() => cut([[L, B], [R, B], [R, T], [L, T]], -1), []), i = useMemo(() => cut([[L + 0.13, B + 0.1], [R - 0.13, B + 0.1], [R - 0.13, T - 0.06], [L + 0.13, T - 0.06]], -1), []); return <><Wall /><mesh geometry={g} castShadow receiveShadow><Paper /></mesh><mesh geometry={i} position-z={0.02} receiveShadow><Paper color="#fff" map={liner} /></mesh></>; }
+function EnvelopeFront() { const [a, b, c] = useMemo(() => [cut([[0.1, -0.72], [L, T], [L, B]]), cut([[-0.1, -0.72], [R, B], [R, T]]), cut([[0, -0.42], [L, B], [R, B]])], []); return <><mesh geometry={a} position-z={0.1} castShadow receiveShadow><Paper /></mesh><mesh geometry={b} position-z={0.1} castShadow receiveShadow><Paper /></mesh><mesh geometry={c} position-z={0.2} castShadow receiveShadow><Paper color="#f9f1e2" /></mesh></>; }
+function Flap() { const g = useMemo(() => cut([[0, -1.2], [R, T], [L, T]]), []); return <mesh geometry={g}><Paper color="#fbf4e7" /></mesh>; }
+function FlapOpen() { const liner = useLiner(), g = useMemo(() => cut([[0, 2.4], [L, T], [R, T]]), []), i = useMemo(() => cut([[0, 2.2], [L + 0.26, T + 0.02], [R - 0.26, T + 0.02]]), []); return <><Wall opacity={0.28} /><mesh geometry={g} castShadow receiveShadow><Paper /></mesh><mesh geometry={i} position-z={0.02}><Paper color="#fff" map={liner} /></mesh></>; }
+function Seal() {
+  const [wax, heart] = useMemo(() => {
+    const g = new THREE.CircleGeometry(1, 220, 0, Math.PI * 2), pos: number[] = [], idx: number[] = [], N = 220, M = 60; g.dispose();
+    for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2, k = j / M, edge = 0.5 + Math.sin(a * 3 + 1) * 0.028 + Math.sin(a * 5) * 0.02 + Math.sin(a * 8 + 2) * 0.01, r = k * edge, rim = Math.exp(-(((k - 0.86) / 0.09) ** 2)) * 0.075, z = 0.1 * Math.sqrt(Math.max(0, 1 - k ** 14)) + rim - (k < 0.74 ? 0.035 * Math.min(1, (0.74 - k) / 0.05) : 0); pos.push(Math.cos(a) * r, Math.sin(a) * r, z); }
+    for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, b, b + 1, a, b + 1, a + 1); }
+    const w = new THREE.BufferGeometry(); w.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); w.setIndex(idx); w.computeVertexNormals();
+    const s = new THREE.Shape(); s.moveTo(0, -0.2); s.bezierCurveTo(-0.34, 0.02, -0.2, 0.26, 0, 0.1); s.bezierCurveTo(0.2, 0.26, 0.34, 0.02, 0, -0.2); return [w, new THREE.ExtrudeGeometry(s, { depth: 0.01, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 8, curveSegments: 40 })];
+  }, []);
+  const m = <meshPhysicalMaterial color="#a4061f" roughness={0.27} clearcoat={0.7} clearcoatRoughness={0.2} />;
+  return <group position={[0, -1.02, 0.05]}><Wall opacity={0.3} /><mesh geometry={wax} castShadow receiveShadow>{m}</mesh><mesh geometry={heart} position-z={0.06} castShadow>{m}</mesh></group>;
+}
+
+/* The box: walls in two halves so a gift can rise between them, and a lid with a satin bow. */
+const W = 2.5, H = 2.15, F = -2.05;
+const Card = ({ color = BLUE }: { color?: string }) => { const grain = useGrain(256, 0.3); return <meshPhysicalMaterial color={color} roughness={0.42} clearcoat={0.35} clearcoatRoughness={0.4} bumpMap={grain} bumpScale={0.25} />; };
+const Satin = () => <meshPhysicalMaterial color={SATIN} roughness={0.36} sheen={1} sheenRoughness={0.3} sheenColor="#fff2b8" clearcoat={0.25} side={THREE.DoubleSide} />;
+const Side = ({ turn, ribbon = true }: { turn: number; ribbon?: boolean }) => <group rotation-y={turn}><mesh position={[0, F + H / 2, W / 2 - 0.03]} castShadow receiveShadow><boxGeometry args={[W, H, 0.06]} /><Card /></mesh>{ribbon && <mesh position={[0, F + H / 2, W / 2 + 0.008]}><boxGeometry args={[0.42, H, 0.018]} /><Satin /></mesh>}</group>;
+const YAW = -Math.PI / 4 + 0.16;
+function BoxBack() { return <><Shadow r={3} y={F + 0.01} opacity={0.62} /><group rotation-y={YAW}><Side turn={Math.PI} ribbon={false} /><Side turn={-Math.PI / 2} ribbon={false} /><mesh position-y={F + 0.03}><boxGeometry args={[W, 0.06, W]} /><Card color="#121b86" /></mesh></group></>; }
+function BoxFront() { return <group rotation-y={YAW}><Side turn={0} /><Side turn={Math.PI / 2} /></group>; }
+/* A strip of ribbon along a path in the x-y plane, w wide in z, slightly cupped. */
+function strip(path: THREE.Vector2[], w: number, taper = 0.45) {
+  const c = new THREE.SplineCurve(path), N = 90, M = 12, pos: number[] = [], idx: number[] = [], pts = c.getPoints(N);
+  for (let i = 0; i <= N; i++) { const p = pts[i], q = pts[Math.min(N, i + 1)], o = pts[Math.max(0, i - 1)], l = Math.hypot(q.x - o.x, q.y - o.y) || 1, nx = -(q.y - o.y) / l, ny = (q.x - o.x) / l, t = i / N, k = taper + (1 - taper) * Math.sin(Math.PI * Math.min(1, Math.max(0, t))) ** 0.6; for (let j = 0; j <= M; j++) { const v = (j / M) * 2 - 1, cup = v * v * 0.045; pos.push(p.x + nx * cup, p.y + ny * cup, v * w * 0.5 * k); } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, b + 1, a, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function Bow() {
+  const [loop, small, tail] = useMemo(() => { const v = (a: number[][]) => a.map(([x, y]) => new THREE.Vector2(x, y)); return [strip(v([[0, 0.02], [0.35, 0.34], [0.85, 0.62], [1.18, 0.5], [1.14, 0.2], [0.75, 0.06], [0.35, 0.03], [0, 0.02]]), 0.46), strip(v([[0, 0.06], [0.2, 0.42], [0.52, 0.8], [0.78, 0.78], [0.76, 0.5], [0.45, 0.24], [0.2, 0.1], [0, 0.06]]), 0.42), strip(v([[0, 0.05], [0.4, 0.09], [0.85, 0.02], [1.25, 0.05]]), 0.42, 0.75)]; }, []);
+  return <group>{[0.15, Math.PI + 0.15, Math.PI / 2 + 0.2, -Math.PI / 2 + 0.1].map((r) => <mesh key={r} geometry={loop} rotation-y={r} castShadow receiveShadow><Satin /></mesh>)}{[0.95, 0.95 + Math.PI, -0.65, -0.65 + Math.PI].map((r) => <mesh key={r} geometry={small} rotation-y={r} castShadow receiveShadow><Satin /></mesh>)}{[-0.55, 2.2].map((r) => <mesh key={r} geometry={tail} rotation-y={r} castShadow><Satin /></mesh>)}<mesh position-y={0.2} scale={[1, 0.8, 1]} castShadow><sphereGeometry args={[0.24, 40, 30]} /><Satin /></mesh></group>;
+}
+function Lid() { const w = W + 0.16, y = F + H; return <group rotation-y={YAW}><mesh position-y={y - 0.12} castShadow receiveShadow><boxGeometry args={[w, 0.56, w]} /><Card /></mesh>{[0, Math.PI / 2].map((r) => <group key={r} rotation-y={r}><mesh position-y={y + 0.168} receiveShadow><boxGeometry args={[0.43, 0.016, w + 0.03]} /><Satin /></mesh><mesh position={[0, y - 0.12, w / 2 + 0.008]}><boxGeometry args={[0.43, 0.57, 0.018]} /><Satin /></mesh></group>)}<group position-y={y + 0.18}><Bow /></group></group>; }
+
+const SHOTS: Record<string, () => React.ReactNode> = { pad: Pad, note: Note, envback: EnvelopeBack, envfront: EnvelopeFront, flap: Flap, flapopen: FlapOpen, seal: Seal, boxback: BoxBack, boxfront: BoxFront, lid: Lid };
+export default function WaysShot({ kind }: { kind: string }) {
+  const Shot = SHOTS[kind], box = ["boxback", "boxfront", "lid"].includes(kind);
+  return <Stage studio="photo" label="" sun={box ? undefined : [-3, 4.2, 8]} camera={box ? [0, 5.4, 15] : [0, 0, 20]} fov={box ? 20 : 14.82} className="size-full"><Shot /></Stage>;
+}
