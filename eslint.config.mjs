@@ -14,7 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
   ]),
   // Policy pages list their sections as [title, body] pairs. Those are not lists of children, so they need no keys.
-  { files: ["src/app/(site)/{terms,privacy,guidelines,digital-gifts,physical-gifts,year-end,refunds,about,data-deletion,contact}/page.tsx"], rules: { "react/jsx-key": "off" } },
+  { files: ["src/app/(site)/{docs,terms,privacy,guidelines,digital-gifts,physical-gifts,year-end,refunds,about,data-deletion,contact}/page.tsx"], rules: { "react/jsx-key": "off" } },
 ]);
 
 export default eslintConfig;

@@ -1,11 +1,25 @@
-const SAG = [[0, 300], [300, 620], [620, 930], [930, 1260], [1260, 1600]], INK = ["#ffdf4f", "#ff5f8a", "#54c7ff", "#ff9a3d", "#4fe0a8", "#b98bff"];
-const at = ([a, b]: number[], t: number) => ({ x: a + (b - a) * t, y: 14 + 4 * 62 * t * (1 - t) });
-/** Hung across the top of a birthday page: bunting while they wait, party lights on the day. */
+"use client";
+/* Peaks where the string is pinned, across 2660px; the page shows the middle of it. */
+const PINS = [0, 370, 760, 1130, 1530, 1900, 2290, 2660], TOP = 10, SAG = 46;
+const FLAGS = ["cherry", "butter", "blue", "cream", "violet"], BULBS = [["amber", "#ffb02e"], ["rose", "#ff4f86"], ["sky", "#3fb8ff"], ["mint", "#3fe39c"], ["violet", "#a068ff"]];
+/** One push, and it swings itself still again. */
+const push = (e: React.PointerEvent<HTMLElement>) => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const el = e.currentTarget.firstElementChild!, way = (e.movementX || 1) > 0 ? -1 : 1;
+  if (!el.getAnimations().length) el.animate([0, 30, -20, 13, -8, 4, 0].map((d) => ({ rotate: `${d * way}deg`, easing: "ease-in-out" })), { duration: 2000 });
+};
+/** Hung across the top of a birthday page: cloth flags while they wait, glass party lights on the day. */
 export function Strings({ lit }: { lit: boolean }) {
+  const n = lit ? 5 : 4, spans = PINS.slice(1).map((b, i) => [PINS[i], b]), rope = spans.map(([a, b]) => `M${a} ${TOP}Q${(a + b) / 2} ${TOP + SAG * 2} ${b} ${TOP}`).join("");
   return (
-    <svg aria-hidden viewBox="0 0 1600 130" preserveAspectRatio="xMidYMin slice" className="strings">{SAG.map(([a, b], s) => <g key={a}><path d={`M${a} 14 Q${(a + b) / 2} 138 ${b} 14`} fill="none" stroke={lit ? "#6b2140" : "#3d0319"} strokeWidth="3" />
-      {Array.from({ length: lit ? 6 : 5 }, (_, i) => { const n = lit ? 6 : 5, p = at([a, b], (i + 0.5) / n), c = INK[(s * n + i) % 6]; return lit
-        ? <g key={i} className="bulb" style={{ "--i": (s * 6 + i) % 7 } as React.CSSProperties}><circle cx={p.x} cy={p.y + 17} r="26" fill={c} opacity=".2" /><rect x={p.x - 4} y={p.y - 2} width="8" height="9" rx="2" fill="#2b0716" /><path d={`M${p.x - 5} ${p.y + 6} Q${p.x - 14} ${p.y + 19} ${p.x} ${p.y + 29} Q${p.x + 14} ${p.y + 19} ${p.x + 5} ${p.y + 6} Z`} fill={c} /><circle cx={p.x - 3} cy={p.y + 14} r="3" fill="#fff" opacity=".85" /></g>
-        : <path key={i} d={`M${p.x - 22} ${p.y - 3} H${p.x + 22} L${p.x} ${p.y + 42} Z`} fill={["#d00530", "#2536f0", "#ffdf4f", "#fff5fa", "#7a2bf0"][(s * 5 + i) % 5]} />; })}</g>)}</svg>
+    <div aria-hidden className="strings"><div>
+      <svg viewBox="0 0 2660 150"><path d={rope} fill="none" stroke={lit ? "#12060b" : "#a8743c"} strokeWidth={lit ? 5 : 6} />{lit ? <path d={rope} fill="none" stroke="#7d5262" strokeWidth="1.2" transform="translate(0 -1.2)" /> : <path d={rope} fill="none" stroke="#f0cd96" strokeWidth="5" strokeDasharray="4 4.5" />}</svg>
+      {spans.map(([a, b], s) => Array.from({ length: n }, (_, i) => {
+        const t = (i + 0.5) / n, k = s * n + i, tilt = lit ? 0 : Math.atan2(4 * SAG * (1 - 2 * t), b - a) * 0.8, [name, glow] = lit ? BULBS[k % 5] : [FLAGS[k % 5], ""];
+        const x = a + (b - a) * t;
+        return <span key={k} data-far={Math.abs(x - 1330) > 480 || undefined} onPointerEnter={push} className={`hung ${lit ? "hung-lit" : ""}`} style={{ left: x, top: TOP + 4 * SAG * t * (1 - t), transform: `rotate(${tilt.toFixed(3)}rad)`, "--i": (k * 3) % 7, "--c": glow } as React.CSSProperties}><i style={{ backgroundImage: `url(/ways/${lit ? "bulb" : "flag"}-${name}.webp)` }} /></span>;
+      }))}
+      <svg viewBox="0 0 2660 150" className="pointer-events-none"><defs><radialGradient id="pin" cx=".35" cy=".3"><stop stopColor="#fff3c4" /><stop offset=".45" stopColor="#e0a93c" /><stop offset="1" stopColor="#7b4a10" /></radialGradient></defs>{PINS.map((x) => <circle key={x} cx={x} cy={TOP} r="8" fill="url(#pin)" />)}</svg>
+    </div></div>
   );
 }

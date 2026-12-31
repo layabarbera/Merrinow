@@ -1,4 +1,5 @@
 "use client";
+import { LIMITS } from "@/lib/rules";
 import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
@@ -9,6 +10,7 @@ import { Field, Notice, Submit, Trap } from "@/components/ui/form";
 import { Rarity, supply } from "@/components/ui/Rarity";
 import { Anonymous, Signature, useSender } from "@/components/ui/Sender";
 import { Sent } from "@/components/ui/Sent";
+import { Piece } from "@/components/ui/Ways";
 import { FINISH, gemOf, NIGHT, RARITY, thumb } from "@/lib/scenes";
 import { rupees } from "@/lib/format";
 import type { Finish, FormState, Gift, Rarity as Level } from "@/lib/types";
@@ -40,6 +42,8 @@ export function GiftForm({ to, name, date, gifts, token, member }: { to: string;
   return (
     <form action={action} className="grid grid-cols-1 items-start gap-x-12 gap-y-10 lg:grid-cols-[1.15fr_1fr]">
       <input type="hidden" name="to" value={to} /><input type="hidden" name="gift_id" value={id} /><input type="hidden" name="finish" value={look ?? ""} /><Trap token={token} />
+      {/* The box on the next screen, fetched while they pay so that it is there at once. */}
+      {step && <div hidden>{["boxback", "boxfront", "lid"].map((x) => <Piece now key={x} name={x} />)}</div>}
       <div className="min-w-0"><h1 className="text-[clamp(3rem,6.5vw,6rem)] leading-[.9]">Pick a gift for {name}</h1><p className="mt-7 max-w-[46ch] text-xl">{name} opens it in 3D and keeps it. The rare ones each have their own number.</p>
         <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2">{ORDER.map((level) => { const list = gifts.filter((g) => g.rarity === level); return list.length > 0 && (
           <section key={level} className={level === "everyday" || list.length > 1 ? "sm:col-span-2" : ""} aria-labelledby={`level-${level}`}><h2 id={`level-${level}`} className="text-4xl">{RARITY[level].name}</h2><p className="text-lg text-(--soft)">{RARITY[level].rule}</p>
@@ -58,7 +62,7 @@ export function GiftForm({ to, name, date, gifts, token, member }: { to: string;
         <div className="grid justify-items-start gap-2"><Rarity gift={gift} /><h2 className="flex flex-wrap items-baseline gap-x-4 text-4xl">{gift.name} <span className="text-butter">{rupees(gift.price)}</span></h2><p className="text-lg">{gift.description}{gift.scene === "birthstone" ? ` For ${name}, that is ${gemOf(date)[0].toLowerCase()}.` : ""}</p>{left && <p className="font-bold text-butter">{left}</p>}</div>
         {look && <fieldset><legend className="mb-2 font-bold">Finish: {FINISH[look].name}</legend><div className="flex gap-3">{gift.finishes!.map((f) => <button key={f} type="button" aria-label={FINISH[f].name} aria-pressed={f === look} onClick={() => setFinish(f)} className={`size-12 rounded-full border-4 ${f === look ? "border-butter" : "border-transparent"}`}><span className="block size-full rounded-full border border-white/40" style={{ background: FINISH[f].swatch }} /></button>)}</div></fieldset>}
         {gift.engravable && <Field label={`Engrave it (optional, ${24 - words.length} letters left)`}>{(p) => <input {...p} name="engraving" maxLength={24} autoComplete="off" placeholder={`For ${name}`.slice(0, 24)} className="field" value={words} onChange={(e) => setWords(e.target.value)} />}</Field>}
-        <div className="gift-tag"><label htmlFor="tag-note" className="sr-only">Add a note (optional)</label><textarea id="tag-note" name="message" rows={2} maxLength={300} placeholder="Write on the tag (optional)" value={note} onChange={(e) => setNote(e.target.value)} />{state?.fields?.message && <p role="alert" className="w-fit rounded-lg bg-cherry px-2.5 py-1 font-semibold text-white">{state.fields.message}</p>}<Signature {...sender} error={state?.fields?.name} /></div>
+        <div className="gift-tag"><label htmlFor="tag-note" className="sr-only">Add a note (optional)</label><textarea id="tag-note" name="message" rows={2} maxLength={LIMITS.giftNote} aria-describedby="tag-left" placeholder="Write on the tag (optional)" value={note} onChange={(e) => setNote(e.target.value.replace(/\s*\n\s*/g, " "))} /><p id="tag-left" className="mb-2 text-right font-semibold">{LIMITS.giftNote - note.length} left</p>{state?.fields?.message && <p role="alert" className="w-fit rounded-lg bg-cherry px-2.5 py-1 font-semibold text-white">{state.fields.message}</p>}<Signature {...sender} error={state?.fields?.name} /></div>
         <Anonymous {...sender} />
         <Field label="Your mobile number" error={state?.fields?.phone} hint="Cashfree needs it for the payment. We do not keep it or show it to anyone.">{(p) => <input {...p} name="phone" type="tel" inputMode="tel" autoComplete="tel-national" required maxLength={18} placeholder="98765 43210" className="field" value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>
         <div><label className="flex items-start gap-3 py-1"><input type="checkbox" name="adult" required className="check" /><span>I am 18 or over. I understand that <Link className="link" href="/refunds" target="_blank">gifts are not refunded</Link>.</span></label>{state?.fields?.adult && <p role="alert" className="w-fit rounded-lg bg-cherry px-2.5 py-1 font-semibold text-white">{state.fields.adult}</p>}</div>

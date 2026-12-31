@@ -16,7 +16,7 @@ function Float() {
     // The message is shown once per visit, after a while.
     let seen = true; try { seen = !!sessionStorage.getItem("coffee"); } catch { /* blocked storage: stay quiet */ }
     if (seen) return;
-    const a = setTimeout(() => { setSay(true); try { sessionStorage.setItem("coffee", "1"); } catch { /* as above */ } }, 12000), b = setTimeout(() => setSay(false), 21000);
+    const a = setTimeout(() => { setSay(true); try { sessionStorage.setItem("coffee", "1"); } catch { /* as above */ } }, 15000), b = setTimeout(() => setSay(false), 22000);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);
   useEffect(() => {

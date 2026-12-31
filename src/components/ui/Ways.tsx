@@ -43,9 +43,9 @@ function Gift() {
 }
 export function Ways({ wishes }: { wishes: string[] }) {
   return (
-    <section data-lights="off" className="ways overflow-hidden py-20 text-cream lg:py-28" aria-labelledby="ways">
+    <section data-lights="off" className="ways overflow-clip py-20 text-cream lg:py-28" aria-labelledby="ways">
       <div className="wrap"><h2 id="ways" className="max-w-[16ch] text-[clamp(2.75rem,7vw,6rem)]">Three ways to say you remembered</h2>
-        <ul className="mt-6 grid gap-x-6 gap-y-16 text-center lg:mt-20 lg:grid-cols-3"><Wish wishes={wishes} /><Letter /><Gift /></ul></div>
+        <ul className="mt-6 grid gap-x-6 gap-y-12 text-center lg:mt-20 lg:grid-cols-3"><Wish wishes={wishes} /><Letter /><Gift /></ul></div>
     </section>
   );
 }

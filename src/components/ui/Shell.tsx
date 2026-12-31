@@ -42,12 +42,12 @@ export async function Shell({ children, lights = "on" }: { children: React.React
         </nav>
       </header>
       <main id="main" className="flex-1">{children}</main>
-      <footer className="relative mt-24 overflow-hidden bg-wine pt-14 text-cream">
-        <div className="wrap relative z-10 flex flex-wrap justify-between gap-x-12 gap-y-10">
-          <div className="max-w-sm"><p className="font-display text-4xl leading-none">One year. Every birthday.</p><p className="mt-2 text-blush">The 365 Days challenge runs from 1 January to 31 December 2027. Every birthday runs on its owner’s own clock.</p><div className="mt-6"><CoffeeLink /></div></div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 sm:grid-cols-3"><ul>{[["/today", "Today"], ["/calendar", "Calendar"], ["/search", "Find someone"], ["/register", "Add my birthday"]].map(([h, l]) => <li key={h}><Link className="inline-block py-1.5 font-bold text-butter hover:underline" href={h}>{l}</Link></li>)}</ul>
+      <footer className="relative mt-16 overflow-clip bg-wine pt-9 text-cream sm:mt-24 sm:pt-14">
+        <div className="wrap relative z-10 flex flex-wrap justify-between gap-x-12 gap-y-5 sm:gap-y-10">
+          <div className="max-w-sm max-sm:flex max-sm:w-full max-sm:items-center max-sm:justify-between max-sm:gap-4"><p className="font-display text-2xl leading-none sm:text-4xl">One year. Every birthday.</p><p className="mt-2 text-blush max-sm:hidden">The 365 Days challenge runs from 1 January to 31 December 2027. Every birthday runs on its owner’s own clock.</p><div className="shrink-0 sm:mt-6"><CoffeeLink className="btn btn-butter max-sm:min-h-11 max-sm:px-3 max-sm:text-base" /></div></div>
+          <nav aria-label="Footer" className="foot-links sm:grid sm:grid-cols-3 sm:gap-x-10"><ul>{[["/today", "Today"], ["/calendar", "Calendar"], ["/search", "Find someone"], ["/register", "Add my birthday"]].map(([h, l]) => <li key={h}><Link className="inline-block py-1.5 font-bold text-butter hover:underline" href={h}>{l}</Link></li>)}</ul>
           <ul className="sm:col-span-2 sm:columns-2 sm:gap-x-10">
-            {[["/about", "About us"], ["/terms", "Terms"], ["/privacy", "Privacy"], ["/guidelines", "Community guidelines"], ["/physical-gifts", "Physical gift safety"], ["/year-end", "Year-end surprise"], ["/digital-gifts", "Digital gift terms"], ["/refunds", "Payments and refunds"], ["/gift-help", "My gift didn’t arrive"], ["/data-deletion", "Delete your data"], ["/contact", "Contact and abuse"]].map(([h, l]) => <li key={h}><Link className="inline-block py-1.5 hover:underline" href={h}>{l}</Link></li>)}
+            {[["/docs", "How it all works"], ["/about", "About us"], ["/terms", "Terms"], ["/privacy", "Privacy"], ["/guidelines", "Community guidelines"], ["/physical-gifts", "Physical gift safety"], ["/year-end", "Year-end surprise"], ["/digital-gifts", "Digital gift terms"], ["/refunds", "Payments and refunds"], ["/gift-help", "My gift didn’t arrive"], ["/data-deletion", "Delete your data"], ["/contact", "Contact and abuse"]].map(([h, l]) => <li key={h}><Link className="inline-block py-1.5 hover:underline" href={h}>{l}</Link></li>)}
           </ul></nav>
         </div>
         <p aria-hidden className="foot-mark">Merrinow</p>

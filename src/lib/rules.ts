@@ -1,4 +1,4 @@
-export const LIMITS = { name: 50, wish: 500, letter: 5000, giftNote: 300 };
+export const LIMITS = { name: 50, wish: 500, letter: 5000, giftNote: 120 };
 const COMMON = ["password", "12345678", "qwerty", "iloveyou", "birthday", "letmein", "welcome", "abc123", "merrinow"];
 
 export function usernameProblem(u: string) {

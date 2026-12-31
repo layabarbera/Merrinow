@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bagel_Fat_One, Gabarito, Shantell_Sans } from "next/font/google";
 import { headers } from "next/headers";
+import { EarlyScript, EarlyTyping } from "@/components/ui/EarlyTyping";
 import "./globals.css";
 
 const bagel = Bagel_Fat_One({ weight: "400", subsets: ["latin"], variable: "--font-bagel" });
@@ -17,10 +18,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#ff97cb" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  await headers(); // per-request rendering, required for the CSP nonce
+  const nonce = (await headers()).get("x-nonce") ?? undefined; // also makes every page render per request, which the nonce needs
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${bagel.variable} ${gabarito.variable} ${shantell.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh"><EarlyScript nonce={nonce} />{children}<EarlyTyping /></body>
     </html>
   );
 }

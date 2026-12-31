@@ -17,7 +17,7 @@ export async function startGift(_: FormState, form: FormData): Promise<FormState
   if (!looksHuman(form)) return { ok: false, message: "That was too quick for us to accept. Try once more." };
   const [settings, viewer, ip, visitor] = await Promise.all([getSettings(), getViewer(), ipHash(), visitorHash()]);
   if (!giftsOpen(settings)) return { ok: false, message: WHY.paused };
-  const anonymous = form.get("anonymous") === "on", name = viewer && !anonymous ? viewer.name : clean(form.get("name"), LIMITS.name), message = clean(form.get("message"), LIMITS.giftNote, true), gift = String(form.get("gift_id") ?? "");
+  const anonymous = form.get("anonymous") === "on", name = viewer && !anonymous ? viewer.name : clean(form.get("name"), LIMITS.name), message = clean(form.get("message"), LIMITS.giftNote), gift = String(form.get("gift_id") ?? "");
   const fields: Record<string, string> = {};
   if (!anonymous && !name) fields.name = "Add your name, or send it anonymously.";
   if (name.length > LIMITS.name) fields.name = `Keep your name under ${LIMITS.name} characters.`;

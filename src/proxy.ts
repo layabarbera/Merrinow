@@ -50,4 +50,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: [{ source: "/((?!_next/static|_next/image|favicon.ico|icon.svg|gifts/|.*\\.(?:webp|png|svg|woff2)$).*)" }] };
+export const config = { matcher: [{ source: "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|gifts/|.*\\.(?:webp|png|svg|woff2)$).*)" }] };

@@ -36,7 +36,7 @@ export default async function Page({ params }: P) {
     <Shell lights={live ? "off" : "on"}>
       <div className="their-page">
         <Strings lit={live} />
-        <section className="wrap relative grid grid-cols-1 items-center gap-x-6 pt-24 lg:min-h-[min(50rem,90svh)] lg:grid-cols-[1.1fr_1fr] lg:pt-28">
+        <section className="wrap relative grid grid-cols-1 items-center gap-x-6 pt-24 lg:min-h-[min(50rem,90svh)] lg:grid-cols-[1.1fr_1fr] lg:pt-32">
           <div className="relative z-10">
             <h1 className="break-words text-[clamp(3rem,7.4vw,7rem)] leading-[.88]">{live ? `Happy birthday, ${p.name}` : p.name}</h1>
             <p className="mt-7 max-w-[36ch] text-xl font-medium">{p.phase === "before" ? `The lights go off on ${pretty(p.date)}, at midnight where ${p.name} is.` : live ? (p.is_owner ? "It is your day. Wishes are arriving below and in your collection." : `The candle burns until midnight where ${p.name} is. Send something before it goes out. No account needed.`) : `Celebrated on ${pretty(p.date)}. The candle is out, the memories stay.`}</p>
