@@ -70,7 +70,7 @@ try {
   ok("Instagram handle is not in the page before the day", !(await (await fetch(`${BASE}/u/alex`)).text()).includes("alex.ig"));
 
   const kai = await visitor("Asia/Tokyo"), ny = await visitor("America/New_York"); await register(kai, "kai", "Kai", [5, 1, 2000]); await inside(kai);
-  await clock("2027-01-04T15:30:00Z"); await wish(ny, "kai", "Morning over there!", "Nia"); const opened = await visible(ny, "Your wish is with Kai"); ok("a birthday opens at midnight where the person lives", opened); if (!opened) console.log("    the page said:", ny.url(), (await ny.locator("main").innerText()).slice(0, 400));
+  await clock("2027-01-04T15:30:00Z"); await wish(ny, "kai", "Morning over there!", "Nia"); const opened = await visible(ny, "Your wish is with Kai"); ok("a birthday opens at midnight where the person lives", opened); if (!opened) console.log("    the page said:", ny.url(), JSON.stringify([await ny.locator('main [role="alert"], main [role="status"], main form button[type="submit"]').allInnerTexts(), await ny.locator('[name="message"], [name="name"]').evaluateAll((l) => l.map((e) => e.value)), await sql("select source, message from platform_errors order by created_at desc limit 3")]));
   await ny.goto(BASE); ok("the homepage shows the visitor's own date", await visible(ny, "Birthdays today, 4 January")); await kai.goto(BASE); ok("and the next one where it is already tomorrow", await visible(kai, "Birthdays today, 5 January"));
 
   await ny.goto(`${BASE}/today`); const names = await ny.locator("[data-party]").evaluateAll((x) => x.map((e) => e.dataset.party)); ok("Today shows only people whose day it is", names.join() === "kai" && !(await ny.content()).includes("Alex") && !(await ny.getByText("Coming up").count()));
