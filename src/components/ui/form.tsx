@@ -1,6 +1,6 @@
 "use client";
 import { useFormStatus } from "react-dom";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode , useState } from "react";
 import type { FormState } from "@/lib/types";
 
 export function Submit({ children, className = "btn", busy = "One moment", disabled = false }: { children: ReactNode; className?: string; busy?: string; disabled?: boolean }) {
@@ -28,6 +28,10 @@ export function Check({ name, children, ...rest }: { name: string; children: Rea
   return <label className="flex items-start gap-3 py-1"><input type="checkbox" name={name} className="check" {...rest} /><span>{children}</span></label>;
 }
 /** Hidden from people; only automated form fillers complete it. */
+const issued = (token: string) => parseInt(token, 36); // the part before the dot is the time
 export function Trap({ token }: { token: string }) {
-  return <><input type="hidden" name="ft" value={token} /><div aria-hidden className="absolute -left-[9999px]"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div></>;
+  // A page refresh brings a new token. Keep the first, or someone about to press Send would count as "too quick"; take the new one only once the old is getting stale.
+  const [kept, keep] = useState(token);
+  if (issued(token) - issued(kept) > 3600_000) keep(token);
+  return <><input type="hidden" name="ft" value={kept} /><div aria-hidden className="absolute -left-[9999px]"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div></>;
 }

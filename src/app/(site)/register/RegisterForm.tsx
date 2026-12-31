@@ -9,9 +9,10 @@ import { passwordProblem, usernameProblem } from "@/lib/rules";
 const SAYS: Record<string, string> = { free: "That one is yours if you want it.", taken: "That username is taken.", reserved: "That username is reserved.", invalid: "Use 3 to 24 lowercase letters, numbers or underscores." };
 export function RegisterForm({ token, wished, thisYear, day = "", month = "" }: { token: string; wished: string | null; thisYear: number; day?: string; month?: string }) {
   const [state, action] = useActionState(register, null), e = state?.fields ?? {};
-  const [v, set] = useState({ name: "", username: "", day, month, year: "", password: "" }), [status, setStatus] = useState(""), [show, setShow] = useState(false), [ticks, tick] = useState<Record<string, boolean>>({ wishback: true });
+  const [v, set] = useState({ name: "", username: "", day, month, year: "", password: "", instagram: "" }), [status, setStatus] = useState(""), [show, setShow] = useState(false), [ticks, tick] = useState<Record<string, boolean>>({ wishback: true, promo: true });
   const on = (k: keyof typeof v) => (ev: { target: { value: string } }) => set({ ...v, [k]: k === "username" ? ev.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") : ev.target.value });
   const box = (k: string) => ({ checked: !!ticks[k], onChange: (ev: React.ChangeEvent<HTMLInputElement>) => tick({ ...ticks, [k]: ev.target.checked }) });
+  const adult = !!v.year && thisYear - Number(v.year) >= 18; // the database checks the exact day
   const m = Number(v.month), d = v.day === "29" && m === 2 ? "28" : v.day;
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
@@ -38,6 +39,8 @@ export function RegisterForm({ token, wished, thisYear, day = "", month = "" }: 
         {(p) => <span className="flex gap-2"><input {...p} name="password" type={show ? "text" : "password"} required minLength={10} maxLength={72} autoComplete="new-password" className="field" value={v.password} onChange={on("password")} /><button type="button" className="chip shrink-0" aria-pressed={show} onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button></span>}</Field>
       <div className="rounded-2xl bg-butter p-5 text-wine"><p className="font-bold">Password recovery is not supported. Please save your password securely. If you forget it, you may permanently lose access to your account.</p>
         <div className="mt-2"><Check name="ack" required {...box("ack")}>I have saved my password.</Check></div>{e.ack && <p className="font-semibold text-cherry">{e.ack}</p>}</div>
+      <Field label="Instagram username (optional)" hint="Shown on your page on your birthday only, then hidden again. You can change this in settings." error={e.instagram}>{(p) => <input {...p} name="instagram" maxLength={31} autoCapitalize="none" autoComplete="off" spellCheck={false} className="field" value={v.instagram} onChange={on("instagram")} />}</Field>
+      {adult && <Check name="promo" {...box("promo")}><strong>Wish me on Merrinow’s Instagram on my birthday.</strong> The post uses my name, my birthday without the year, and my Instagram username if I added one. Untick this if you would rather not.</Check>}
       <Check name="discoverable" {...box("discoverable")}><strong>List me in search and today’s birthdays.</strong> The calendar counts you too, without your name. Leave this off and only people with your link can find you.</Check>
       {wished !== null && <Check name="wishback" {...box("wishback")}><strong>Let {wished || "the people I wished"} know it was me.</strong> They see your name and birthday, never the year, so they can wish you back.</Check>}
       <Notice state={state} />

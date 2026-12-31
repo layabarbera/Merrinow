@@ -1,11 +1,13 @@
 import { decideRequest } from "@/app/actions/owner";
 import Link from "next/link";
 import { MONTHS, pretty } from "@/lib/dates";
+import { requireUser } from "@/lib/server/guard";
 import { own } from "@/lib/server/supabase";
 import type { GiftRequest, Overview } from "@/lib/types";
 import { DeleteForm, NameForm, PasswordForm, PreferencesForm } from "./Forms";
 const SAYS = { pending: "Waiting for you", approved: "Approved", rejected: "Rejected", revoked: "Revoked" };
 export default async function Page() {
+  await requireUser(); // the layout checks too, but this page would start reading before it answers
   const [me, requests] = await Promise.all([own<Overview>("my_overview"), own<GiftRequest[]>("my_gift_requests")]);
   const act = (id: string, action: string, label: string, cls: string) => <form action={decideRequest}><input type="hidden" name="id" value={id} /><input type="hidden" name="action" value={action} /><button className={`btn btn-sm ${cls}`}>{label}</button></form>;
   return (

@@ -27,7 +27,7 @@ All are server-side. Copy `.env.example` to `.env.local`.
 | `OPERATOR_NAME`, `OPERATOR_EMAIL`, `OPERATOR_ADDRESS` | Shown on legal and contact pages. The email defaults to nexlytestudio@gmail.com; the name defaults to Etriq |
 | `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY` | From Cashfree, Payment Gateway > Developers > API Keys. Without them no gift is on sale |
 | `CASHFREE_ENV` | `sandbox` (default) or `production`. Sandbox keys only sell on localhost |
-| `OPERATOR_PHONE` | Shown on the contact and About pages, which Cashfree requires |
+| `OPERATOR_PHONE` | Shown with the address under "Business details" on the contact page only. Cashfree requires it to be findable |
 
 `.env.development.local` points `npm run dev` at the local stand-in and wins over `.env.local`. Remove it to develop against a hosted project.
 

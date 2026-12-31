@@ -6,6 +6,11 @@ export type Section = [title: string, body: ReactNode];
 const PAGES = [["/docs", "How it all works"], ["/about", "About us"], ["/terms", "Terms of service"], ["/privacy", "Privacy policy"], ["/guidelines", "Community guidelines"], ["/digital-gifts", "Digital gift terms"], ["/refunds", "Payments and refunds"], ["/physical-gifts", "Physical gift safety"], ["/year-end", "Year-end surprise"], ["/data-deletion", "Delete your data"], ["/contact", "Contact and abuse"]];
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const Mail = ({ subject, children }: { subject?: string; children?: ReactNode }) => { const { email } = operator(); return <a className="link" href={`mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`}>{children ?? email}</a>; };
+/** The phone number and address live here only, closed until someone asks. Cashfree needs them to be findable. */
+export function BusinessDetails() {
+  const o = operator(); if (!o.address && !o.phone) return null;
+  return <details className="mt-4"><summary className="link w-fit cursor-pointer py-1 font-semibold">Business details</summary><p className="mt-2">{o.name}{o.address && <><br />{o.address}</>}{o.phone && <><br />Phone: {o.phone}</>}</p></details>;
+}
 /** One layout for every policy: what it says in short, a list of contents that stays in view, then the numbered detail. */
 export function Legal({ title, path, updated = "31 December 2026", short, sections, top }: { title: string; path: string; updated?: string; short: ReactNode[]; sections: Section[]; top?: ReactNode }) {
   return (

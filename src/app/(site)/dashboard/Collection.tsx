@@ -6,6 +6,7 @@ import { Report } from "@/components/ui/Report";
 import { NIGHT, thumb } from "@/lib/scenes";
 import { when } from "@/lib/format";
 import { getZone } from "@/lib/server/data";
+import { requireUser } from "@/lib/server/guard";
 import { own } from "@/lib/server/supabase";
 import type { Kind, MyItem } from "@/lib/types";
 import { Piece } from "@/components/ui/Ways";
@@ -18,6 +19,7 @@ const SIZE = 24;
 export async function Collection({ kind, sp }: { kind: Kind; sp: { q?: string; hidden?: string; sort?: string; page?: string } }) {
   const q = (sp.q ?? "").slice(0, 60), hidden = sp.hidden === "1", oldest = sp.sort === "oldest", page = Math.max(1, Math.min(500, Number(sp.page) || 1));
   const zone = await getZone();
+  await requireUser();
   const items = await own<MyItem[]>("my_items", { p_kind: kind, p_q: q, p_hidden: hidden, p_oldest: oldest, p_offset: (page - 1) * SIZE, p_limit: SIZE });
   const href = (o: Record<string, string | undefined>) => `?${new URLSearchParams(Object.entries({ q, hidden: hidden ? "1" : "", sort: oldest ? "oldest" : "", ...o }).filter(([, v]) => v) as [string, string][])}`;
   const act = (i: MyItem, action: string, label: string) => <form action={itemAction}><input type="hidden" name="kind" value={kind} /><input type="hidden" name="id" value={i.id} /><input type="hidden" name="action" value={action} />{action === "delete" ? <Confirm message={`Delete this ${kind} for good?`} className="link py-2">{label}</Confirm> : <button className="link py-2">{label}</button>}</form>;

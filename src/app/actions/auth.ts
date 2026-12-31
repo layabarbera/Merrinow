@@ -31,6 +31,7 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   const p = passwordProblem(password, username); if (p) fields.password = p;
   const date = new Date(Date.UTC(y, m - 1, d));
   if (!d || !m || !y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) fields.birth = "Choose a real date.";
+  const instagram = clean(form.get("instagram"), 60).replace(/^@/, ""); if (instagram && !/^[A-Za-z0-9._]{1,30}$/.test(instagram)) fields.instagram = "That does not look like an Instagram username. You can also leave it empty.";
   if (form.get("ack") !== "on") fields.ack = "Confirm that you have saved your password.";
   if (Object.keys(fields).length) return { ok: false, message: "A few things need fixing.", fields };
   if (!(await underLimit(`register:${await ipHash()}`, 20, 3600))) return { ok: false, message: BUSY };
@@ -40,9 +41,10 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   const made = await service.auth.admin.createUser({ email: alias, password, email_confirm: true });
   if (made.error || !made.data.user) { await logError("register", made.error); return { ok: false, message: "We could not create your account. Try again." }; }
   const id = made.data.user.id;
+  const discoverable = form.get("discoverable") === "on", wishback = (await readClaims()).length ? form.get("wishback") === "on" : true, promo = form.get("promo") === "on";
   let result: { ok: boolean; code?: string };
   try {
-    result = await svc("register_profile", { p_user: id, p_username: username, p_name: name, p_birth: date.toISOString().slice(0, 10), p_alias: alias, p_discoverable: form.get("discoverable") === "on", p_wishback: (await readClaims()).length ? form.get("wishback") === "on" : true, p_tz: clean(form.get("tz"), 64) });
+    result = await svc("register_profile", { p_user: id, p_username: username, p_name: name, p_birth: date.toISOString().slice(0, 10), p_alias: alias, p_discoverable: discoverable, p_wishback: wishback, p_tz: clean(form.get("tz"), 64) });
   } catch { result = { ok: false, code: "error" }; }
   if (!result.ok) {
     await service.auth.admin.deleteUser(id);
@@ -50,6 +52,8 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
     const known = REGISTER_ERRORS[result.code ?? ""];
     return known ? { ok: false, message: "A few things need fixing.", fields: { [known[0]]: known[1] } } : { ok: false, message: "We could not create your account. Try again." };
   }
+  // The account exists by now, so a hiccup here must not undo it: both can still be set in settings. The database keeps Instagram posts to adults.
+  if (instagram || promo) await svc("save_preferences", { p_user: id, p: { page_public: true, discoverable, wishback_visible: wishback, instagram_username: instagram, instagram_reveal: !!instagram, promo_opt_in: promo } }).catch(() => {});
   const signed = await (await sessionClient()).auth.signInWithPassword({ email: alias, password });
   if (signed.error) redirect("/login");
   if (form.get("wishback") === "on") await redeemClaims(id);

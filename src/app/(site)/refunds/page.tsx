@@ -13,6 +13,6 @@ export default function Page() {
       ["No refunds or cancellations", <p>A gift is delivered at once and cannot be returned, so we do not refund or cancel it after payment. That includes choosing the wrong gift or person, a spelling mistake, changing your mind, the person deleting it, and a gift removed because it broke the <Link className="link" href="/guidelines">community guidelines</Link>. Gifts can never be turned into money.</p>],
       ["If a gift does not arrive", <><p>Open <Link className="link" href="/gift-help">gift help</Link> and enter your reference, or the payment ID from Cashfree. We check the payment and deliver the gift by hand within 48 hours, even if the birthday is over.</p><p>If a payment failed but money left your account, that is handled by Cashfree and your bank. Ask your bank if it does not come back.</p></>],
       ["Your legal rights", <p>Nothing on this page takes away rights that the law gives you, for example if we cannot deliver what you paid for at all.</p>],
-      ["Contact", <><p>Write to <Mail subject="Merrinow: gift payment" /> with your reference. Never send us card numbers, UPI PINs or passwords.</p><p>{[operator().name, operator().address].filter(Boolean).join(", ")}</p></>],
+      ["Contact", <><p>Write to <Mail subject="Merrinow: gift payment" /> with your reference. Never send us card numbers, UPI PINs or passwords.</p><p>Payments are taken by {operator().name}. Our <a className="link" href="/contact#legal-notices">business details</a> are on the contact page.</p></>],
     ]} />;
 }
